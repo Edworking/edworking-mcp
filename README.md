@@ -43,7 +43,7 @@ Clients authenticate as public OAuth clients with PKCE S256, using dynamic regis
 
 ### Permissions
 
-New connections request all 11 supported read and write permissions by default, enabling the full 24-tool catalog after approval. The authorization screen lists each permission before you connect. Writes still require the matching OAuth scope and upstream token permission. Clients can request a smaller scope set, including read-only access; explicit requests are never expanded. Existing read-only connections must disconnect and reconnect to approve writes. If a client retains an explicit read-only scope list, update that list to include the required write scopes before reconnecting. Refreshing a token does not add permissions. Revoke the connection's token in Edworking to disconnect every grant using it. Grants expire within 30 days or when the Edworking token expires, whichever is sooner. Access tokens last up to ten minutes and refresh tokens rotate.
+New connections request all 12 supported permissions by default, enabling the full 27-tool catalog after approval. The authorization screen lists each permission before you connect. Writes still require the matching OAuth scope and upstream token permission. Clients can request a smaller scope set, including read-only access; explicit requests are never expanded. Existing read-only connections must disconnect and reconnect to approve writes. If a client retains an explicit read-only scope list, update that list to include the required write scopes before reconnecting. Refreshing a token does not add permissions. Revoke the connection's token in Edworking to disconnect every grant using it. Grants expire within 30 days or when the Edworking token expires, whichever is sooner. Access tokens last up to ten minutes and refresh tokens rotate.
 
 ### Troubleshooting
 
@@ -68,6 +68,7 @@ After **Allow access** or **Cancel**, the browser returns to your assistant auto
 | `send_message` | `messages:write` | Send the user's specified message |
 | `create_project` | `projects:write` | Create a project |
 | `upload_file` | `files:write` | Import a public HTTPS file |
+| `list_email_accounts`, `search_emails`, `get_email_thread` | `email:read` | Connected mailboxes, Gmail search or a view, and one conversation as text; read only |
 
 Attaching files to tasks also requires `files:write`. Lists use cursors and at most 100 items per page; keep ordering and filters unchanged while paging. Search uses the workspace index and returns up to 20 ranked results per permitted source. It rechecks live access, deletion state and message-history limits before exposing snippets. Indexing may lag; unavailable sources are reported, and private chats and projectless items are excluded. Use filtered lists for exhaustive task discovery. File fetches return metadata, not file contents.
 
