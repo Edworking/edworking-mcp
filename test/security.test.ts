@@ -250,7 +250,7 @@ test('MCP SDK handshake, tool discovery, calls, scope denial and per-request ide
   const client = new Client({ name: 'security-test', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${address.port}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${tokens.access_token}` } } }));
   t.after(() => client.close());
-  const tools = await client.listTools(); assert.equal(tools.tools.length, 27);
+  const tools = await client.listTools(); assert.equal(tools.tools.length, 33);
   const read = await client.callTool({ name: 'list_projects', arguments: { limit: 1 } });
   assert.deepEqual(read.structuredContent, { items: [{ id: 'project-A', name: 'Launch', url: 'https://app.edworking.com/project-A/tasks' }], nextCursor: 'project-A' });
   assert.equal(f.api.calls[0]?.token, pat);
@@ -394,6 +394,9 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     apiCreateTask: { ...task, name: args.name }, apiUpdateTask: { ...task, name: args.name ?? task.name, deadline: args.deadline },
     apiSendMessage: { id: 'message-B', body: args.body }, apiCreateProject: { id: 'project-B', name: args.name },
     apiUploadFile: { id: 'file-B', name: args.name },
+    apiFile: { id: 'file-A', name: 'QA file', folderId: null }, apiFileDownloadUrl: 'https://storage.example/file-A?sig=1',
+    apiFileFolders: [{ id: 'folder-B', name: 'Brand', parentId: null }],
+    apiRenameFile: { id: 'file-A', name: args.name }, apiMoveFile: { id: 'file-A', name: 'QA file', folderId: args.folderId ?? null }, apiDeleteFile: true,
     apiProjectMembers: [{ id: 'member-A', firstname: 'Demo' }],
     apiDocs: [{ id: 'doc-A', title: 'QA Doc', projectId: 'project-A' }],
     apiDoc: { id: 'doc-A', title: 'QA Doc', projectId: 'project-A', content: 'Body', contentTruncated: false },
@@ -426,6 +429,9 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     create_project: { requestId: action, name: 'QA new project' }, upload_file: { requestId: action, projectId: 'project-A', url: 'https://example.com/test.txt', name: 'QA upload' },
     search: { query: 'QA task' }, fetch: { id: 'task-A' },
     list_email_accounts: {}, search_emails: { query: 'from:ana invoice' }, get_email_thread: { id: 'thread-A' },
+    get_file: { id: 'file-A' }, get_file_download_link: { id: 'file-A' }, list_file_folders: { projectId: 'project-A' },
+    rename_file: { requestId: action, id: 'file-A', name: 'QA renamed.pdf' }, move_file: { requestId: action, id: 'file-A', folderId: 'folder-B' },
+    delete_file: { requestId: action, id: 'file-A' },
     list_project_members: { projectId: 'project-A' }, list_docs: {}, get_doc: { id: 'doc-A' },
     create_doc: { requestId: action, projectId: 'project-A', title: 'QA Doc', content: 'Body' },
     update_doc: { requestId: action, id: 'doc-A', title: 'Updated Doc' },
@@ -460,6 +466,10 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
   assert.equal(noScope.isError, true, 'list_files needs a project or task');
   assert.match(JSON.stringify(noScope.content), /INVALID_INPUT/);
   assert.equal(f.api.calls.length, unscopedFiles, 'list_files without a scope stays local');
+  const nowhere = await client.callTool({ name: 'move_file', arguments: { requestId: '0b8c4f3e-61d4-4b0e-9d43-0d5a6b1f7c21', id: 'file-A' } });
+  assert.equal(nowhere.isError, true, 'move_file needs a folder or a project');
+  assert.match(JSON.stringify(nowhere.content), /INVALID_INPUT/);
+  assert.equal(f.api.calls.length, unscopedFiles, 'a move with nowhere to go stays local');
   for (const name of ['create_task', 'create_doc']) {
     const args = { requestId: 'bac4f7f7-a061-48ce-a787-3347f9b64276', projectId: 'project-A', ...(name === 'create_task' ? { name: 'Figma task' } : { title: 'Figma Doc' }), figmaDesigns: [{ url: 'https://www.figma.com/design/Abc123Abc123Abc123Abc123?node-id=1-2', name: 'Frame' }] };
     const before = f.api.calls.length, result = await client.callTool({ name, arguments: args });
@@ -887,7 +897,7 @@ test('external MCP SDK completes discovery, Figma callback PKCE, explicit write 
   await approve(READ_SCOPES.join(' '));
   assert.deepEqual(tokens!.scope!.split(' '), READ_SCOPES);
   const reader = await connect();
-  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 27);
+  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 33);
   for (const name of ['create_task', 'create_doc']) {
     const spec = discovered.tools.find(tool => tool.name === name)!;
     assert.ok(spec.inputSchema.properties?.figmaDesigns); assert.equal(spec.annotations?.readOnlyHint, false);

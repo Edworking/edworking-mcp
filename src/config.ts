@@ -5,8 +5,8 @@ export const READ_SCOPES = SCOPES.filter(s => s.endsWith(':read'));
 export const scopeLabels: Record<string, string> = {
   'projects:read': 'Read projects and their statuses', 'tasks:read': 'Read tasks',
   'messages:read': 'Read accessible conversations', 'chats:read': 'List your conversations',
-  'files:read': 'Read file information', 'tasks:write': 'Create tasks and edit task fields and descriptions',
-  'messages:write': 'Send messages', 'projects:write': 'Create projects', 'files:write': 'Upload and attach files', 'docs:read': 'Read Docs and their contents', 'docs:write': 'Create, rename and edit Docs',
+  'files:read': 'Read and download files', 'tasks:write': 'Create tasks and edit task fields and descriptions',
+  'messages:write': 'Send messages', 'projects:write': 'Create projects', 'files:write': 'Upload, attach, rename, move and delete files', 'docs:read': 'Read Docs and their contents', 'docs:write': 'Create, rename and edit Docs',
   'email:read': 'Read your email: mailboxes, searches and conversations',
 };
 export interface Config {
