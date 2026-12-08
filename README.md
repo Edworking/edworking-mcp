@@ -1,6 +1,8 @@
 # Edworking MCP
 
 [![Edworking MCP on Glama](https://glama.ai/mcp/connectors/io.github.Edworking/edworking-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Edworking/edworking-mcp)
+[![Edworking/edworking-mcp MCP server](https://glama.ai/mcp/servers/Edworking/edworking-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Edworking/edworking-mcp)
+[![Add Edworking to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=edworking&config=eyJ1cmwiOiJodHRwczovL21jcC5lZHdvcmtpbmcuY29tL21jcCJ9)
 
 The official, open-source [Edworking](https://edworking.com) MCP server. Connect Claude, ChatGPT, Cursor and other AI assistants to the projects, tasks, Docs, conversations and files your Edworking account can access. Your assistant answers from your live workspace, with links back to Edworking, and takes the next step when you ask.
 
@@ -37,7 +39,8 @@ If you can't use Edworking sign-in, create a dedicated token in **Edworking → 
 | Claude Code | `claude mcp add --transport http edworking https://mcp.edworking.com/mcp`, then run `/mcp` to authorize. |
 | ChatGPT | **Plugins → Add custom MCP server**, with OAuth and the server URL. Availability depends on your plan and workspace policy. |
 | Codex | `codex mcp add edworking --url https://mcp.edworking.com/mcp`, then `codex mcp login edworking`. |
-| Cursor, VS Code, Windsurf and others | Add a remote HTTP server named `edworking` with the server URL. The [setup guide](https://edworking.com/integrations/mcp) has each client's configuration. |
+| Cursor | Use the **Add to Cursor** button above, or add a remote HTTP server named `edworking` with the server URL. The repository is also a Cursor plugin (`.cursor-plugin/plugin.json`). |
+| VS Code, Windsurf and others | Add a remote HTTP server named `edworking` with the server URL. The [setup guide](https://edworking.com/integrations/mcp) has each client's configuration. |
 
 Clients authenticate as public OAuth clients with PKCE S256, using dynamic registration or an HTTPS Client ID Metadata Document. For Claude's published identity, Edworking negotiates only the authorization-code and refresh-token grants. `/mcp` accepts only Edworking MCP access tokens.
 

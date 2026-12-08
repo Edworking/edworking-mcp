@@ -1,0 +1,18 @@
+{
+  "name": "edworking",
+  "description": "Edworking projects, tasks, Docs, search, conversations and files in Cursor through the hosted Edworking MCP server, with OAuth sign-in to one workspace.",
+  "version": "0.3.1",
+  "author": {
+    "name": "Edworking"
+  },
+  "homepage": "https://mcp.edworking.com",
+  "repository": "https://github.com/Edworking/edworking-mcp",
+  "license": "MIT",
+  "keywords": ["edworking", "project-management", "tasks", "docs", "team-chat", "mcp"],
+  "logo": "assets/edworking-logo.png",
+  "mcpServers": {
+    "edworking": {
+      "url": "https://mcp.edworking.com/mcp"
+    }
+  }
+}
