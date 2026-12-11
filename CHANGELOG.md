@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add boards (whiteboards) behind two new permissions: `list_boards`, `get_board` and `list_board_templates` (`boards:read`), and `create_board` (`boards:write`), which makes a board empty, from a saved board template, or laid out with frames of cards. Existing boards are changed only from the board itself. Needs venusaur's board API live first. 37 tools, 14 permissions; existing connections reconnect to approve the new permissions.
 - Make the repository a Cursor plugin for the Cursor (Grok Build) Marketplace: `.cursor-plugin/plugin.json` points to the hosted server, with the Edworking logo in `assets/`. Add an **Add to Cursor** install link and the Glama server badge to the README.
 - `list_files` now asks for `projectId` or `taskId` and explains that when both are missing, instead of returning a misleading `UNAUTHORIZED` from the API, which requires one.
 - Repeat each tool's title in `annotations.title` (MCP tool list and server card). The Claude Connectors Directory reads the display name from there and flagged all 24 tools without it.

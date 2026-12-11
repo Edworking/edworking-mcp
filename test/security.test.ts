@@ -250,7 +250,7 @@ test('MCP SDK handshake, tool discovery, calls, scope denial and per-request ide
   const client = new Client({ name: 'security-test', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${address.port}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${tokens.access_token}` } } }));
   t.after(() => client.close());
-  const tools = await client.listTools(); assert.equal(tools.tools.length, 33);
+  const tools = await client.listTools(); assert.equal(tools.tools.length, 37);
   const read = await client.callTool({ name: 'list_projects', arguments: { limit: 1 } });
   assert.deepEqual(read.structuredContent, { items: [{ id: 'project-A', name: 'Launch', url: 'https://app.edworking.com/project-A/tasks' }], nextCursor: 'project-A' });
   assert.equal(f.api.calls[0]?.token, pat);
@@ -405,6 +405,10 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     apiEditContent: { id: args.id, kind: args.kind, content: 'Edited', changes: ['appended'] },
     apiSearch: { results: [{ id: 'task:task-A', type: 'task', title: 'QA task', snippet: 'Body', path: '/project-A/tasks/t/task-A' }], searchedSources: ['task'], unavailableSources: [], limitPerSource: 10, complete: false, note: 'Indexed' },
     apiFetch: { id: 'task:task-A', title: 'QA task', text: 'Body', path: '/project-A/tasks/t/task-A', type: 'task' },
+    apiBoards: [{ id: 'board-A', title: 'QA board', projectId: 'project-A' }],
+    apiBoard: { id: 'board-A', title: 'QA board', projectId: 'project-A', cardCount: 1, contentTruncated: false, content: JSON.stringify({ sections: [{ title: 'Went well', cards: [{ kind: 'note', text: 'Fast deploys' }] }], cards: [] }) },
+    apiBoardTemplates: [{ id: 'template-A', name: 'Retro' }],
+    apiCreateBoard: { id: 'board-B', title: args.title ?? null, projectId: args.projectId, cardsAdded: args.sections ? JSON.parse(String(args.sections))[0].items.length : 0 },
     apiEmailAccounts: [{ id: 'mailbox-A', email: 'me@example.com', name: 'Me', scope: 'private', syncStatus: 'ready' }],
     apiEmailThreads: { threads: [{ id: 'thread-A', accountId: 'mailbox-A', subject: 'QA email', snippet: 'Hi', view: 'INBOX' }], nextCursor: null },
     apiEmailThread: { id: 'thread-A', accountId: 'mailbox-A', subject: 'QA email', messages: [{ id: 'm1', body: 'Hi' }], messagesTruncated: false, messageCount: 1 },
@@ -429,6 +433,8 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     create_project: { requestId: action, name: 'QA new project' }, upload_file: { requestId: action, projectId: 'project-A', url: 'https://example.com/test.txt', name: 'QA upload' },
     search: { query: 'QA task' }, fetch: { id: 'task-A' },
     list_email_accounts: {}, search_emails: { query: 'from:ana invoice' }, get_email_thread: { id: 'thread-A' },
+    list_boards: { projectId: 'project-A' }, get_board: { id: 'board-A' }, list_board_templates: {},
+    create_board: { requestId: action, projectId: 'project-A', title: 'QA board', sections: [{ title: 'Ideas', items: [{ type: 'note', text: 'One' }, { type: 'task', id: 'task-A' }] }] },
     get_file: { id: 'file-A' }, get_file_download_link: { id: 'file-A' }, list_file_folders: { projectId: 'project-A' },
     rename_file: { requestId: action, id: 'file-A', name: 'QA renamed.pdf' }, move_file: { requestId: action, id: 'file-A', folderId: 'folder-B' },
     delete_file: { requestId: action, id: 'file-A' },
@@ -897,7 +903,7 @@ test('external MCP SDK completes discovery, Figma callback PKCE, explicit write 
   await approve(READ_SCOPES.join(' '));
   assert.deepEqual(tokens!.scope!.split(' '), READ_SCOPES);
   const reader = await connect();
-  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 33);
+  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 37);
   for (const name of ['create_task', 'create_doc']) {
     const spec = discovered.tools.find(tool => tool.name === name)!;
     assert.ok(spec.inputSchema.properties?.figmaDesigns); assert.equal(spec.annotations?.readOnlyHint, false);

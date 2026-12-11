@@ -22,7 +22,9 @@
               "messages:write",
               "files:write",
               "docs:read",
-              "docs:write"
+              "docs:write",
+              "boards:read",
+              "boards:write"
             ]
           }
         }
