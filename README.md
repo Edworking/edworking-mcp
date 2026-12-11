@@ -46,7 +46,7 @@ Clients authenticate as public OAuth clients with PKCE S256, using dynamic regis
 
 ### Permissions
 
-New connections request all 12 supported permissions by default, enabling the full 33-tool catalog after approval. The authorization screen lists each permission before you connect. Writes still require the matching OAuth scope and upstream token permission. Clients can request a smaller scope set, including read-only access; explicit requests are never expanded. Existing read-only connections must disconnect and reconnect to approve writes. If a client retains an explicit read-only scope list, update that list to include the required write scopes before reconnecting. Refreshing a token does not add permissions. Revoke the connection's token in Edworking to disconnect every grant using it. Grants expire within 30 days or when the Edworking token expires, whichever is sooner. Access tokens last up to ten minutes and refresh tokens rotate.
+New connections request all 14 supported permissions by default, enabling the full 37-tool catalog after approval. The authorization screen lists each permission before you connect. Writes still require the matching OAuth scope and upstream token permission. Clients can request a smaller scope set, including read-only access; explicit requests are never expanded. Existing read-only connections must disconnect and reconnect to approve writes. If a client retains an explicit read-only scope list, update that list to include the required write scopes before reconnecting. Refreshing a token does not add permissions. Revoke the connection's token in Edworking to disconnect every grant using it. Grants expire within 30 days or when the Edworking token expires, whichever is sooner. Access tokens last up to ten minutes and refresh tokens rotate.
 
 ### Troubleshooting
 
@@ -64,6 +64,8 @@ After **Allow access** or **Cancel**, the browser returns to your assistant auto
 | `search`, `fetch` | Per-source read scope | Indexed tasks, Docs, files and project messages; typed result retrieval |
 | `list_docs`, `get_doc` | `docs:read` | Find Docs and read their Markdown content |
 | `create_doc`, `update_doc`, `edit_doc_content` | `docs:write`; body edits also need `docs:read` | Create, rename and edit Docs |
+| `list_boards`, `get_board`, `list_board_templates` | `boards:read` | Find boards, read one frame by frame as last saved, and the workspace's board templates |
+| `create_board` | `boards:write` | Create a board: empty, from a board template, or laid out with frames of notes, tasks, Docs, files, pictures and links |
 | `list_conversations` | `chats:read` | Existing private conversations |
 | `read_messages` | `messages:read` | Accessible conversation messages |
 | `list_files`, `get_file`, `list_file_folders` | `files:read` | File metadata and a project's folders |
