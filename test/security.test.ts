@@ -250,7 +250,7 @@ test('MCP SDK handshake, tool discovery, calls, scope denial and per-request ide
   const client = new Client({ name: 'security-test', version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${address.port}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${tokens.access_token}` } } }));
   t.after(() => client.close());
-  const tools = await client.listTools(); assert.equal(tools.tools.length, 37);
+  const tools = await client.listTools(); assert.equal(tools.tools.length, 38);
   const read = await client.callTool({ name: 'list_projects', arguments: { limit: 1 } });
   assert.deepEqual(read.structuredContent, { items: [{ id: 'project-A', name: 'Launch', url: 'https://app.edworking.com/project-A/tasks' }], nextCursor: 'project-A' });
   assert.equal(f.api.calls[0]?.token, pat);
@@ -409,6 +409,7 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     apiBoard: { id: 'board-A', title: 'QA board', projectId: 'project-A', cardCount: 1, contentTruncated: false, content: JSON.stringify({ sections: [{ title: 'Went well', cards: [{ kind: 'note', text: 'Fast deploys' }] }], cards: [] }) },
     apiBoardTemplates: [{ id: 'template-A', name: 'Retro' }],
     apiCreateBoard: { id: 'board-B', title: args.title ?? null, projectId: args.projectId, cardsAdded: args.sections ? JSON.parse(String(args.sections))[0].items.length : 0 },
+    apiAddBoardCards: { id: args.id, cardsAdded: args.sections ? JSON.parse(String(args.sections))[0].items.length : 0 },
     apiEmailAccounts: [{ id: 'mailbox-A', email: 'me@example.com', name: 'Me', scope: 'private', syncStatus: 'ready' }],
     apiEmailThreads: { threads: [{ id: 'thread-A', accountId: 'mailbox-A', subject: 'QA email', snippet: 'Hi', view: 'INBOX' }], nextCursor: null },
     apiEmailThread: { id: 'thread-A', accountId: 'mailbox-A', subject: 'QA email', messages: [{ id: 'm1', body: 'Hi' }], messagesTruncated: false, messageCount: 1 },
@@ -435,6 +436,7 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
     list_email_accounts: {}, search_emails: { query: 'from:ana invoice' }, get_email_thread: { id: 'thread-A' },
     list_boards: { projectId: 'project-A' }, get_board: { id: 'board-A' }, list_board_templates: {},
     create_board: { requestId: action, projectId: 'project-A', title: 'QA board', sections: [{ title: 'Ideas', items: [{ type: 'note', text: 'One' }, { type: 'task', id: 'task-A' }] }] },
+    add_board_cards: { requestId: action, id: 'board-A', sections: [{ title: 'Next steps', layout: 'flow', items: [{ type: 'note', text: 'Two' }, { type: 'doc', id: 'doc-A' }] }] },
     get_file: { id: 'file-A' }, get_file_download_link: { id: 'file-A' }, list_file_folders: { projectId: 'project-A' },
     rename_file: { requestId: action, id: 'file-A', name: 'QA renamed.pdf' }, move_file: { requestId: action, id: 'file-A', folderId: 'folder-B' },
     delete_file: { requestId: action, id: 'file-A' },
@@ -468,6 +470,9 @@ test('all tools run through the MCP SDK, reject missing scopes and deduplicate w
       assert.equal(f.api.calls.length, before + 1, name + ' retried upstream');
     }
   }
+  const addCards = f.api.calls.find(x => x.query.includes('apiAddBoardCards'))!;
+  assert.equal(addCards.variables.requestId, action, 'add_board_cards passes requestId upstream');
+  assert.equal(JSON.parse(String(addCards.variables.sections))[0].title, 'Next steps', 'add_board_cards sends frames as a JSON string');
   const unscopedFiles = f.api.calls.length, noScope = await client.callTool({ name: 'list_files', arguments: {} });
   assert.equal(noScope.isError, true, 'list_files needs a project or task');
   assert.match(JSON.stringify(noScope.content), /INVALID_INPUT/);
@@ -903,7 +908,7 @@ test('external MCP SDK completes discovery, Figma callback PKCE, explicit write 
   await approve(READ_SCOPES.join(' '));
   assert.deepEqual(tokens!.scope!.split(' '), READ_SCOPES);
   const reader = await connect();
-  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 37);
+  const discovered = await reader.listTools(); assert.equal(discovered.tools.length, 38);
   for (const name of ['create_task', 'create_doc']) {
     const spec = discovered.tools.find(tool => tool.name === name)!;
     assert.ok(spec.inputSchema.properties?.figmaDesigns); assert.equal(spec.annotations?.readOnlyHint, false);
