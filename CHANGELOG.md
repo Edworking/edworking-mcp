@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `add_board_cards` (`boards:write`): adds frames of notes, tasks, Docs, files, pictures and links to an existing board, laid out below what is already there and shown live to anyone with the board open. Cards for tasks, Docs or files the user cannot open are left out, and a full board (20 MB) is refused. Needs venusaur's `apiAddBoardCards` live first. 38 tools.
 - Add boards (whiteboards) behind two new permissions: `list_boards`, `get_board` and `list_board_templates` (`boards:read`), and `create_board` (`boards:write`), which makes a board empty, from a saved board template, or laid out with frames of cards. Existing boards are changed only from the board itself. Needs venusaur's board API live first. 37 tools, 14 permissions; existing connections reconnect to approve the new permissions.
 - Make the repository a Cursor plugin for the Cursor (Grok Build) Marketplace: `.cursor-plugin/plugin.json` points to the hosted server, with the Edworking logo in `assets/`. Add an **Add to Cursor** install link and the Glama server badge to the README.
 - `list_files` now asks for `projectId` or `taskId` and explains that when both are missing, instead of returning a misleading `UNAUTHORIZED` from the API, which requires one.
